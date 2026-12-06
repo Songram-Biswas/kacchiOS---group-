@@ -5,6 +5,7 @@
 #include "memory.h"
 #include "process.h"
 #include "scheduler.h"
+#include "process_utils.h"
 
 extern uint8_t __kernel_end[];
 #define MAX_INPUT 128
@@ -65,6 +66,56 @@ void process_gamma(void) {
 }
 
 /* ============================================================================
+ * Roll 56: Process Utility Demo
+ * ============================================================================ */
+
+void process_utils_demo(void) {
+
+    serial_puts("\n========== PROCESS UTILITY DEMO ==========\n");
+
+    /* Display process counts */
+    serial_puts("Ready Processes: ");
+    serial_put_int(process_get_ready_count());
+    serial_puts("\n");
+
+    serial_puts("Terminated Processes: ");
+    serial_put_int(process_get_terminated_count());
+    serial_puts("\n");
+
+    /* Display currently running PID */
+    serial_puts("Running PID: ");
+    serial_put_int(process_get_running_pid());
+    serial_puts("\n");
+
+    /* Display information about all existing processes */
+    serial_puts("\n--- Individual Process Information ---\n");
+
+    for (int i = 0; i < MAX_PROCESSES; i++) {
+
+        if (process_table[i].state != PROCESS_UNUSED) {
+
+            uint32_t pid = process_table[i].pid;
+
+            serial_puts("\nChecking PID: ");
+            serial_put_int((int32_t)pid);
+            serial_puts("\n");
+
+            serial_puts("Process Name: ");
+            serial_puts(process_get_name(pid));
+            serial_puts("\n");
+
+            serial_puts("Is Alive: ");
+            serial_put_int(process_is_alive(pid));
+            serial_puts("\n");
+
+            process_print_info(pid);
+        }
+    }
+
+    serial_puts("\n===========================================\n");
+}
+
+/* ============================================================================
  * Helper: Print Shell Help Menu
  * ============================================================================ */
 static void print_help(void) {
@@ -75,7 +126,8 @@ static void print_help(void) {
     serial_puts("  spawn  - Create Alpha, Beta, and Gamma demo processes\n");
     serial_puts("  run    - Run the Round-Robin scheduler\n");
     serial_puts("  demo   - Spawn Alpha, Beta, Gamma and run scheduler\n");
-    serial_puts("  clear  - Clear the terminal screen\n\n");
+    serial_puts("  clear  - Clear the terminal screen\n");
+    serial_puts("  utils  - Demonstrate process utility functions\n\n");
 }
 
 /* ============================================================================
@@ -129,6 +181,8 @@ void kmain(void) {
             memory_dump();
         } else if (strcmp(input, "ps") == 0) {
             process_dump();
+        } else if (strcmp(input, "utils") == 0) {
+            process_utils_demo();
         } else if (strcmp(input, "spawn") == 0) {
             process_create(process_alpha, "Alpha");
             process_create(process_beta, "Beta");
